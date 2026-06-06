@@ -1,0 +1,251 @@
+<!-- @format -->
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inscription Utilisateur</title>
+    <link rel="stylesheet" href="form_user.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Inscription Utilisateur</h1>
+
+      <form method="POST" action="traitement_user.php" id="formUser">
+        <input type="hidden" id="csrf_token" name="csrf_token" value="" />
+        <script>
+          document.addEventListener("DOMContentLoaded", function () {
+            fetch("get_csrf.php")
+              .then((r) => r.json())
+              .then(
+                (d) => (document.getElementById("csrf_token").value = d.token),
+              )
+              .catch(() => {});
+
+            const btnSubmit = document.getElementById("btn-submit");
+            if (btnSubmit) {
+              btnSubmit.disabled = true;
+            }
+          });
+        </script>
+
+        <fieldset>
+          <legend>Informations Utilisateur</legend>
+
+          <div class="form-group">
+            <label for="nom_user">Nom</label>
+            <input
+              type="text"
+              id="nom_user"
+              name="nom_user"
+              placeholder="Entrez votre nom"
+              onfocus="this.parentElement.classList.add('focused')"
+              onblur="this.parentElement.classList.remove('focused')"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label for="prenom_user">Prénom</label>
+            <input
+              type="text"
+              id="prenom_user"
+              name="prenom_user"
+              placeholder="Entrez votre prénom"
+              onfocus="this.parentElement.classList.add('focused')"
+              onblur="this.parentElement.classList.remove('focused')"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label for="contact">Contact</label>
+            <input
+              type="tel"
+              id="contact"
+              name="contact"
+              placeholder="Ex: +225 01 23 45 67 89"
+              onfocus="this.parentElement.classList.add('focused')"
+              onblur="this.parentElement.classList.remove('focused')"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label for="login">Login</label>
+            <input
+              type="text"
+              id="login"
+              name="login"
+              placeholder="Choisissez votre login"
+              onfocus="this.parentElement.classList.add('focused')"
+              onblur="this.parentElement.classList.remove('focused')"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Mot de passe</label>
+            <div class="password-container">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Min 8 caractères"
+                onfocus="
+                  this.parentElement.parentElement.classList.add('focused')
+                "
+                onblur="
+                  this.parentElement.parentElement.classList.remove('focused')
+                "
+                oninput="validerMotDePasse()"
+                minlength="8"
+                required />
+              <button
+                type="button"
+                class="btn-toggle-password"
+                onclick="togglePasswordVisibility('password')">
+                <span class="eye-icon">👁️</span>
+              </button>
+            </div>
+            <div id="password-feedback" class="password-feedback"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="password_confirm">Confirmer mot de passe</label>
+            <div class="password-container">
+              <input
+                type="password"
+                id="password_confirm"
+                name="password_confirm"
+                placeholder="Répétez votre mot de passe"
+                onfocus="
+                  this.parentElement.parentElement.classList.add('focused')
+                "
+                onblur="
+                  this.parentElement.parentElement.classList.remove('focused')
+                "
+                oninput="validerConfirmation()"
+                minlength="8"
+                required />
+              <button
+                type="button"
+                class="btn-toggle-password"
+                onclick="togglePasswordVisibility('password_confirm')">
+                <span class="eye-icon">👁️</span>
+              </button>
+            </div>
+            <div id="confirm-feedback" class="password-feedback"></div>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn-submit" id="btn-submit" disabled>
+          Enregistrer
+        </button>
+        <p class="login-link">
+          Vous avez un compte ? <a href="index.php">Se connecter</a>
+        </p>
+      </form>
+    </div>
+
+    <script>
+      function validerMotDePasse() {
+        const password = document.getElementById("password").value;
+        const feedback = document.getElementById("password-feedback");
+        const btnSubmit = document.getElementById("btn-submit");
+
+        const hasLetters = /[a-zA-Z]/.test(password);
+        const hasNumbers = /[0-9]/.test(password);
+        const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(
+          password,
+        );
+        const isLongEnough = password.length >= 8;
+
+        let messages = [];
+        let allValid =
+          hasLetters && hasNumbers && hasSpecialChar && isLongEnough;
+
+        if (!hasLetters) {
+          messages.push("✗ Au moins une lettre");
+        } else {
+          messages.push("✓ Lettres");
+        }
+
+        if (!hasNumbers) {
+          messages.push("✗ Au moins un chiffre");
+        } else {
+          messages.push("✓ Chiffres");
+        }
+
+        if (!hasSpecialChar) {
+          messages.push("✗ Au moins un caractère spécial (!@#$%...)");
+        } else {
+          messages.push("✓ Caractères spéciaux");
+        }
+
+        if (!isLongEnough) {
+          messages.push("✗ Minimum 8 caractères");
+        } else {
+          messages.push("✓ Longueur suffisante");
+        }
+
+        feedback.innerHTML = messages.join("<br>");
+
+        if (allValid) {
+          feedback.className = "password-feedback valid";
+        } else {
+          feedback.className = "password-feedback invalid";
+        }
+
+        validerConfirmation();
+      }
+
+      function validerConfirmation() {
+        const password = document.getElementById("password").value;
+        const passwordConfirm =
+          document.getElementById("password_confirm").value;
+        const confirmFeedback = document.getElementById("confirm-feedback");
+        const btnSubmit = document.getElementById("btn-submit");
+
+        const passwordValid =
+          /[a-zA-Z]/.test(password) &&
+          /[0-9]/.test(password) &&
+          /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password) &&
+          password.length >= 8;
+
+        if (passwordConfirm === "") {
+          confirmFeedback.innerHTML = "";
+          confirmFeedback.className = "password-feedback";
+          btnSubmit.disabled = true;
+          return;
+        }
+
+        if (password === passwordConfirm && passwordValid) {
+          confirmFeedback.innerHTML = "✓ Les mots de passe correspondent";
+          confirmFeedback.className = "password-feedback valid";
+          btnSubmit.disabled = false;
+        } else if (password !== passwordConfirm) {
+          confirmFeedback.innerHTML =
+            "✗ Les mots de passe ne correspondent pas";
+          confirmFeedback.className = "password-feedback invalid";
+          btnSubmit.disabled = true;
+        } else {
+          confirmFeedback.innerHTML =
+            "✗ Le mot de passe principal n'est pas valide";
+          confirmFeedback.className = "password-feedback invalid";
+          btnSubmit.disabled = true;
+        }
+      }
+
+      function togglePasswordVisibility(fieldId) {
+        const passwordField = document.getElementById(fieldId);
+        const button = event.target.closest(".btn-toggle-password");
+
+        if (passwordField.type === "password") {
+          passwordField.type = "text";
+          button.innerHTML = '<span class="eye-icon">🙈</span>';
+        } else {
+          passwordField.type = "password";
+          button.innerHTML = '<span class="eye-icon">👁️</span>';
+        }
+      }
+    </script>
+  </body>
+</html>

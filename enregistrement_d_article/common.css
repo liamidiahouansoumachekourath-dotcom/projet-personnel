@@ -1,0 +1,74 @@
+.page-header {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto 24px;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+    border-radius: 18px;
+}
+
+.page-header .brand {
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.page-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.page-nav a {
+    color: #1f2937;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: #eff6ff;
+    transition: background 0.2s ease, transform 0.2s ease;
+    font-weight: 600;
+}
+
+.page-nav a:hover {
+    background: #dbeafe;
+    transform: translateY(-1px);
+}
+
+.button-primary,
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 700;
+    transition: background 0.2s ease;
+}
+
+.button-primary:hover,
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+@media (max-width: 860px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .page-nav {
+        width: 100%;
+    }
+}

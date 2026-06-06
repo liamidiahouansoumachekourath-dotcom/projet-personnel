@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription Utilisateur</title>
+    <link rel="stylesheet" href="form_user.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Inscription Utilisateur</h1>
+
+        <form method="POST" action="traitement_user.php" id="formUser">
+            <input type="hidden" id="csrf_token" name="csrf_token" value="">
+
+            <fieldset>
+                <legend>Informations Utilisateur</legend>
+
+                <div class="form-group">
+                    <label for="nom_user">Nom</label>
+                    <input
+                        type="text"
+                        id="nom_user"
+                        name="nom_user"
+                        placeholder="Entrez votre nom"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="prenom_user">Prénom</label>
+                    <input
+                        type="text"
+                        id="prenom_user"
+                        name="prenom_user"
+                        placeholder="Entrez votre prénom"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact">Contact</label>
+                    <input
+                        type="tel"
+                        id="contact"
+                        name="contact"
+                        placeholder="Ex: +225 01 23 45 67 89"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login">Login</label>
+                    <input
+                        type="text"
+                        id="login"
+                        name="login"
+                        placeholder="Choisissez votre login"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Min 8 caractères"
+                        minlength="8"
+                        required>
+                    <div id="password-feedback" class="password-feedback"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password_confirm">Confirmer mot de passe</label>
+                    <input
+                        type="password"
+                        id="password_confirm"
+                        name="password_confirm"
+                        placeholder="Répétez votre mot de passe"
+                        minlength="8"
+                        required>
+                    <div id="confirm-feedback" class="password-feedback"></div>
+                </div>
+            </fieldset>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit" id="btn-submit" disabled>Enregistrer</button>
+                <button type="reset" class="btn-reset">Réinitialiser</button>
+            </div>
+        </form>
+
+        <p class="login-link">Vous avez un compte ? <a href="index.php">Se connecter</a></p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const csrfInput = document.getElementById('csrf_token');
+            const submitButton = document.getElementById('btn-submit');
+
+            fetch('get_csrf.php')
+                .then(response => response.json())
+                .then(data => {
+                    csrfInput.value = data.token || '';
+                })
+                .catch(() => {
+                    csrfInput.value = '';
+                });
+
+            function validatePassword() {
+                const password = document.getElementById('password').value;
+                const feedback = document.getElementById('password-feedback');
+                const hasLetters = /[a-zA-Z]/.test(password);
+                const hasNumbers = /[0-9]/.test(password);
+                const hasSpecial = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
+                const isLong = password.length >= 8;
+                const messages = [];
+
+                if (hasLetters) messages.push('✓ Lettres'); else messages.push('✗ Au moins une lettre');
+                if (hasNumbers) messages.push('✓ Chiffres'); else messages.push('✗ Au moins un chiffre');
+                if (hasSpecial) messages.push('✓ Caractères spéciaux'); else messages.push('✗ Au moins un caractère spécial');
+                if (isLong) messages.push('✓ Minimum 8 caractères'); else messages.push('✗ Minimum 8 caractères');
+
+                feedback.innerHTML = messages.join('<br>');
+                feedback.className = 'password-feedback ' + (hasLetters && hasNumbers && hasSpecial && isLong ? 'valid' : 'invalid');
+
+                validateConfirmation();
+            }
+
+            function validateConfirmation() {
+                const password = document.getElementById('password').value;
+                const confirm = document.getElementById('password_confirm').value;
+                const feedback = document.getElementById('confirm-feedback');
+                const validPassword = /[a-zA-Z]/.test(password) && /[0-9]/.test(password) && /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password) && password.length >= 8;
+
+                if (confirm === '') {
+                    feedback.textContent = '';
+                    submitButton.disabled = true;
+                    return;
+                }
+
+                if (password === confirm && validPassword) {
+                    feedback.textContent = '✓ Les mots de passe correspondent';
+                    feedback.className = 'password-feedback valid';
+                    submitButton.disabled = false;
+                } else if (password !== confirm) {
+                    feedback.textContent = '✗ Les mots de passe ne correspondent pas';
+                    feedback.className = 'password-feedback invalid';
+                    submitButton.disabled = true;
+                } else {
+                    feedback.textContent = '✗ Le mot de passe n’est pas valide';
+                    feedback.className = 'password-feedback invalid';
+                    submitButton.disabled = true;
+                }
+            }
+
+            document.getElementById('password').addEventListener('input', validatePassword);
+            document.getElementById('password_confirm').addEventListener('input', validateConfirmation);
+            document.getElementById('formUser').addEventListener('reset', function() {
+                document.getElementById('password-feedback').innerHTML = '';
+                document.getElementById('confirm-feedback').innerHTML = '';
+                submitButton.disabled = true;
+            });
+        });
+    </script>
+</body>
+</html>
